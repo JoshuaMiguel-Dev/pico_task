@@ -13,9 +13,10 @@ import TasksPage from './pages/TasksPage';
 import CalendarPage from './pages/CalendarPage';
 import ClockPage from './pages/ClockPage';
 import FinancePage from './pages/FinancePage';
+import GamesPage from './pages/GamesPage';
 import AboutPage from './pages/AboutPage';
 
-type NavTab = 'tasks' | 'calendar' | 'clock' | 'finance' | 'about';
+type NavTab = 'tasks' | 'calendar' | 'clock' | 'finance' | 'games' | 'about';
 
 export default function App() {
   const [hasLaunched, setHasLaunched] = useState<boolean>(false);
@@ -50,7 +51,7 @@ export default function App() {
     }
   }
 
-  // Keyboard shortcuts: Alt+1..5
+  // Keyboard shortcuts: Alt+1..6
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       if (!e.altKey) return;
@@ -67,6 +68,9 @@ export default function App() {
         e.preventDefault();
         setActiveTab('finance');
       } else if (e.key === '5') {
+        e.preventDefault();
+        setActiveTab('games');
+      } else if (e.key === '6') {
         e.preventDefault();
         setActiveTab('about');
       }
@@ -217,21 +221,23 @@ export default function App() {
           {activeTab === 'calendar' && <CalendarPage />}
           {activeTab === 'clock' && <ClockPage timer={timer} external={externalTimer} />}
           {activeTab === 'finance' && <FinancePage />}
+          {activeTab === 'games' && <GamesPage />}
           {activeTab === 'about' && <AboutPage />}
         </main>
 
-        {/* Locked Bottom Navigation Bar (5 Tabs: Tasks, Cal, Clock, Cash, About) */}
+        {/* Locked Bottom Navigation Bar (6 Tabs: Tasks, Cal, Clock, Cash, Game, About) */}
         <nav
           aria-label="Primary Bottom Navigation"
           className="shrink-0 w-full bg-pico-peach border-t-4 border-pico-navy z-20"
         >
-          <div className="grid grid-cols-5 gap-1 sm:gap-2 p-1.5 sm:p-2">
+          <div className="grid grid-cols-6 gap-1 sm:gap-1.5 p-1.5 sm:p-2">
             {(
               [
                 { id: 'tasks', label: 'Tasks' },
                 { id: 'calendar', label: 'Cal' },
                 { id: 'clock', label: 'Clock' },
                 { id: 'finance', label: 'Cash' },
+                { id: 'games', label: 'Game' },
                 { id: 'about', label: 'About' },
               ] as const
             ).map((tab) => (
@@ -240,7 +246,7 @@ export default function App() {
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
                 aria-current={activeTab === tab.id ? 'page' : undefined}
-                className={`pixel-btn min-h-11 px-1 flex items-center justify-center font-heading text-[8px] sm:text-xs uppercase truncate ${
+                className={`pixel-btn min-h-11 px-0.5 sm:px-1 flex items-center justify-center font-heading text-[7px] sm:text-xs uppercase truncate ${
                   activeTab === tab.id
                     ? 'bg-pico-red text-pico-cream'
                     : 'bg-pico-cream text-pico-navy'
