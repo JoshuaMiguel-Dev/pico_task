@@ -777,45 +777,59 @@ export default function CatRunnerGame() {
   }
 
   return (
-    <div className="pixel-card-peach p-3.5 sm:p-4 space-y-3">
-      {/* Top HUD */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-pico-navy pb-2">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="bg-pico-navy text-pico-cream px-2 py-0.5 font-heading text-[8px] uppercase">
+    <div className="pixel-card-peach p-3.5 sm:p-4 space-y-2.5">
+      {/* Top HUD (Fixed 2-row height so picking up Boost/Shield/Magnet or Cop Close never shifts the canvas) */}
+      <div className="space-y-1.5 border-b-2 border-pico-navy pb-2">
+        <div className="flex items-center justify-between gap-2">
+          <span className="bg-pico-navy text-pico-cream px-2 py-0.5 font-heading text-[8px] uppercase shrink-0">
             Cat Dash
           </span>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            <span className="bg-pico-orange border-2 border-pico-navy px-1.5 py-0.5 font-heading text-[8px] text-pico-navy tabular-nums">
+              ● {coins}
+            </span>
+            <span className="bg-pico-cream border-2 border-pico-navy px-2 py-0.5 font-heading text-[9px] text-pico-navy tabular-nums">
+              {score}
+            </span>
+            <span className="font-heading text-[8px] text-pico-gray uppercase tabular-nums">
+              Best:{bestScore}
+            </span>
+          </div>
+        </div>
+
+        {/* Fixed-height power-up & cop-warning strip */}
+        <div className="h-6 flex items-center gap-1.5 overflow-hidden">
           {copWarning && phase === 'playing' && (
-            <span className="bg-pico-red text-pico-cream border border-pico-navy px-1.5 py-0.5 font-heading text-[7px] uppercase">
+            <span className="bg-pico-red text-pico-cream border border-pico-navy px-1.5 py-0.5 font-heading text-[7px] uppercase shrink-0">
               Cop Close!
             </span>
           )}
           {activePowers.shield && (
-            <span className="bg-pico-orange border border-pico-navy text-pico-navy px-1.5 py-0.5 font-heading text-[7px] uppercase">
+            <span className="bg-pico-orange border border-pico-navy text-pico-navy px-1.5 py-0.5 font-heading text-[7px] uppercase shrink-0">
               Shield
             </span>
           )}
           {activePowers.magnetSec > 0 && (
-            <span className="bg-pico-blue border border-pico-navy text-pico-navy px-1.5 py-0.5 font-heading text-[7px] uppercase">
+            <span className="bg-pico-blue border border-pico-navy text-pico-navy px-1.5 py-0.5 font-heading text-[7px] uppercase shrink-0 tabular-nums">
               Mag {activePowers.magnetSec}s
             </span>
           )}
           {activePowers.boostSec > 0 && (
-            <span className="bg-pico-green border border-pico-navy text-pico-cream px-1.5 py-0.5 font-heading text-[7px] uppercase">
+            <span className="bg-pico-green border border-pico-navy text-pico-cream px-1.5 py-0.5 font-heading text-[7px] uppercase shrink-0 tabular-nums">
               Boost {activePowers.boostSec}s
             </span>
           )}
-        </div>
-
-        <div className="flex items-center gap-1.5">
-          <span className="bg-pico-orange border-2 border-pico-navy px-1.5 py-0.5 font-heading text-[8px] text-pico-navy tabular-nums">
-            ● {coins}
-          </span>
-          <span className="bg-pico-cream border-2 border-pico-navy px-2 py-0.5 font-heading text-[9px] text-pico-navy tabular-nums">
-            {score}
-          </span>
-          <span className="font-heading text-[8px] text-pico-gray uppercase tabular-nums">
-            Best:{bestScore}
-          </span>
+          {!copWarning &&
+            !activePowers.shield &&
+            activePowers.magnetSec === 0 &&
+            activePowers.boostSec === 0 && (
+              <span className="font-heading text-[7px] text-pico-gray uppercase truncate">
+                {phase === 'playing'
+                  ? 'Swipe or tap controls to dodge'
+                  : '8-Bit Endless Runner'}
+              </span>
+            )}
         </div>
       </div>
 
@@ -825,8 +839,17 @@ export default function CatRunnerGame() {
           ref={canvasRef}
           width={CANVAS_W}
           height={CANVAS_H}
-          onTouchStart={handleTouchStart}
-          onTouchEnd={handleTouchEnd}
+          onTouchStart={(e) => {
+            e.stopPropagation();
+            handleTouchStart(e);
+          }}
+          onTouchMove={(e) => {
+            e.stopPropagation();
+          }}
+          onTouchEnd={(e) => {
+            e.stopPropagation();
+            handleTouchEnd(e);
+          }}
           className="block w-full h-auto touch-none"
         />
 
