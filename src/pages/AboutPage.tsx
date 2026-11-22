@@ -31,8 +31,8 @@ export default function AboutPage() {
           <p className="text-sm sm:text-base text-pico-navy leading-snug">
             <strong>PicoTask</strong> is an offline-first Progressive Web App designed
             to sit on your phone or desk while you study—combining deadline tracking,
-            a monthly planner, a focus timer, a virtual streak cat, and a budget log
-            in one 8-bit console.
+            a monthly planner, a focus timer, a virtual streak cat, a budget log,
+            and 8-bit break games in one console.
           </p>
         </div>
       </section>
@@ -48,12 +48,12 @@ export default function AboutPage() {
             <span className="bg-pico-red text-pico-cream border border-pico-navy px-1.5 py-0.5 font-heading text-[8px] uppercase mr-2">
               [Tasks]
             </span>
-            <strong className="text-pico-navy">Deadline Ledger & Streak Pet:</strong>
+            <strong className="text-pico-navy">Deadline Ledger &amp; Streak Pet:</strong>
             <p className="text-pico-gray mt-1 text-sm">
-              Log assignments and tasks with deadlines. Tasks automatically sort by urgency
+              Log tasks with a date &amp; roller time picker. Tasks sort by urgency
               (Overdue, Due &lt;24h, Scheduled). Complete at least <strong>1 task a day</strong> to
-              build your streak and keep your cat happy! Tap <strong>[Style]</strong> to customize
-              your cat&apos;s coat and accessories, or tap <strong>[Pet]</strong> to interact with your companion.
+              level up your cat, unlock weekly streak cosmetics, and equip up to <strong>2 cosmetics</strong> at
+              once in <strong>[Style]</strong>.
             </p>
           </div>
 
@@ -63,8 +63,9 @@ export default function AboutPage() {
             </span>
             <strong className="text-pico-navy">Monthly Schedule Planner:</strong>
             <p className="text-pico-gray mt-1 text-sm">
-              See your entire month at a glance with color-coded reminders and task indicators.
-              Tap any date to inspect its timeline or schedule one-time and repeating day reminders.
+              View your month with color-coded reminders and task indicators. Schedule
+              one-time or repeating day reminders (<code>Daily</code>, <code>Weekdays</code>,{' '}
+              <code>Weekly</code>, <code>Monthly</code>) with OS &amp; in-app notifications.
             </p>
           </div>
 
@@ -72,12 +73,13 @@ export default function AboutPage() {
             <span className="bg-pico-orange text-pico-navy border border-pico-navy px-1.5 py-0.5 font-heading text-[8px] uppercase mr-2">
               [Clock]
             </span>
-            <strong className="text-pico-navy">Split-Flap Clock & Focus Timer:</strong>
+            <strong className="text-pico-navy">Split-Flap Clock &amp; Focus Timer:</strong>
             <p className="text-pico-gray mt-1 text-sm">
-              Use it as a live desk clock or switch to <strong>Timer</strong> for Pomodoro
-              study blocks (`15m`, `25m`, `45m`, or custom `MIN:SEC`) with 8-bit chiptune
-              alarms and a saved session log. Tap <strong>[Full Screen]</strong> to turn your
-              phone sideways as a horizontal desk clock.
+              Use it as a live desk clock or switch to <strong>Timer</strong> for
+              Pomodoro blocks (<code>15m</code>, <code>25m</code>, <code>45m</code>, or
+              custom <code>HRS:MIN:SEC</code>) with auto-save across reloads, 8-bit
+              alarms, <strong>[Full Screen]</strong> desk mode, and desktop{' '}
+              <strong>[Pop Out]</strong> floating Picture-in-Picture.
             </p>
           </div>
 
@@ -85,10 +87,24 @@ export default function AboutPage() {
             <span className="bg-pico-green text-pico-cream border border-pico-navy px-1.5 py-0.5 font-heading text-[8px] uppercase mr-2">
               [Cash]
             </span>
-            <strong className="text-pico-navy">Peso (₱) Finance Tracker:</strong>
+            <strong className="text-pico-navy">Budget &amp; Finance Tracker:</strong>
             <p className="text-pico-gray mt-1 text-sm">
-              Track your allowance, part-time income, and daily student expenses (`Food`,
-              `Transport`, `School`, `Tech`, `Fun`) with a monthly category chart.
+              Track your allowance, part-time income, and daily expenses (<code>Food</code>,{' '}
+              <code>Transport</code>, <code>School</code>, <code>Tech</code>, <code>Fun</code>)
+              with a monthly category chart and delete confirmations.
+            </p>
+          </div>
+
+          <div className="border-2 border-pico-navy bg-pico-cream p-3">
+            <span className="bg-pico-peach text-pico-navy border border-pico-navy px-1.5 py-0.5 font-heading text-[8px] uppercase mr-2">
+              [Game]
+            </span>
+            <strong className="text-pico-navy">8-Bit Break Arcade:</strong>
+            <p className="text-pico-gray mt-1 text-sm">
+              Take a quick study break with <strong>Whack-a-Cat</strong> (avoid the Angry Bomb Cat),{' '}
+              <strong>Cat Dash</strong> (outrun the Dog Cop with power-ups),{' '}
+              <strong>Fish Catch</strong>, and <strong>Cat Tower</strong> (with its own
+              Builder Cat styles &amp; gear).
             </p>
           </div>
         </div>
@@ -97,13 +113,13 @@ export default function AboutPage() {
       {/* Offline & Privacy Note */}
       <section className="pixel-card p-4 space-y-2">
         <h3 className="font-heading text-xs uppercase text-pico-navy border-b-2 border-pico-navy pb-2">
-          // 100% Offline & Private
+          // 100% Offline &amp; Private
         </h3>
         <p className="text-sm text-pico-gray leading-relaxed">
-          All of your tasks, focus sessions, cat customizations, and finance entries are
-          saved directly on your device using <strong>IndexedDB</strong> and a{' '}
-          <strong>PWA Service Worker</strong>. No account login is required, and it works
-          even in Airplane Mode.
+          All of your tasks, schedule reminders, focus sessions, cat customizations,
+          high scores, and budget entries are saved directly on your device using{' '}
+          <strong>IndexedDB</strong> and a <strong>PWA Service Worker</strong>. No
+          account login is required, and it works even in Airplane Mode.
         </p>
       </section>
     </div>
