@@ -64,8 +64,12 @@ export default function AboutPage() {
             <strong className="text-pico-navy">Monthly Schedule Planner:</strong>
             <p className="text-pico-gray mt-1 text-sm">
               View your month with color-coded reminders and task indicators. Schedule
-              one-time or repeating day reminders (<code>Daily</code>, <code>Weekdays</code>,{' '}
-              <code>Weekly</code>, <code>Monthly</code>) with OS &amp; in-app notifications.
+              one-time or repeating day reminders (
+              <strong className="text-pico-navy">Daily</strong>,{' '}
+              <strong className="text-pico-navy">Weekdays</strong>,{' '}
+              <strong className="text-pico-navy">Weekly</strong>,{' '}
+              <strong className="text-pico-navy">Monthly</strong>) with OS &amp; in-app
+              notifications.
             </p>
           </div>
 
@@ -76,10 +80,12 @@ export default function AboutPage() {
             <strong className="text-pico-navy">Split-Flap Clock &amp; Focus Timer:</strong>
             <p className="text-pico-gray mt-1 text-sm">
               Use it as a live desk clock or switch to <strong>Timer</strong> for
-              Pomodoro blocks (<code>15m</code>, <code>25m</code>, <code>45m</code>, or
-              custom <code>HRS:MIN:SEC</code>) with auto-save across reloads, 8-bit
-              alarms, <strong>[Full Screen]</strong> desk mode, and desktop{' '}
-              <strong>[Pop Out]</strong> floating Picture-in-Picture.
+              Pomodoro blocks (<strong className="text-pico-navy">15m</strong>,{' '}
+              <strong className="text-pico-navy">25m</strong>,{' '}
+              <strong className="text-pico-navy">45m</strong>, or custom{' '}
+              <strong className="text-pico-navy">HRS:MIN:SEC</strong>) with auto-save
+              across reloads, 8-bit alarms, <strong>[Full Screen]</strong> desk mode,
+              and desktop <strong>[Pop Out]</strong> floating Picture-in-Picture.
             </p>
           </div>
 
@@ -89,9 +95,13 @@ export default function AboutPage() {
             </span>
             <strong className="text-pico-navy">Budget &amp; Finance Tracker:</strong>
             <p className="text-pico-gray mt-1 text-sm">
-              Track your allowance, part-time income, and daily expenses (<code>Food</code>,{' '}
-              <code>Transport</code>, <code>School</code>, <code>Tech</code>, <code>Fun</code>)
-              with a monthly category chart and delete confirmations.
+              Track your allowance, part-time income, and daily expenses (
+              <strong className="text-pico-navy">Food</strong>,{' '}
+              <strong className="text-pico-navy">Transport</strong>,{' '}
+              <strong className="text-pico-navy">School</strong>,{' '}
+              <strong className="text-pico-navy">Tech</strong>,{' '}
+              <strong className="text-pico-navy">Fun</strong>) with a monthly category
+              chart and delete confirmations.
             </p>
           </div>
 
