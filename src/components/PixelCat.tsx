@@ -1,6 +1,7 @@
 import type { CatMood } from '../utils/streakUtils';
 
 export type CatVariant = 'gray' | 'ginger' | 'tuxedo' | 'cream';
+export type CatBackground = 'cream' | 'park' | 'sunset' | 'night';
 export type CatAccessory =
   | 'none'
   | 'ribbon'
@@ -17,7 +18,19 @@ export type CatAccessory =
   | 'wizard'
   | 'headphones'
   | 'monocle'
-  | 'wings';
+  | 'wings'
+  | 'fedora'
+  | 'hood'
+  | 'head_ribbon'
+  | 'safety_hat'
+  | 'safety_vest'
+  | 'party_hat'
+  | 'chef_hat'
+  | 'police_hat'
+  | 'police_vest'
+  | 'glasses'
+  | 'white_dress'
+  | 'bee_suit';
 
 export interface CatAccessoryInfo {
   id: CatAccessory;
@@ -28,6 +41,115 @@ export interface CatAccessoryInfo {
 export const CAT_VARIANT_STORAGE_KEY = 'pico_cat_variant_v1';
 export const CAT_ACCESSORY_STORAGE_KEY = 'pico_cat_accessory_v1';
 export const CAT_ACCESSORIES_STORAGE_KEY = 'pico_cat_accessories_v1';
+export const CAT_BG_STORAGE_KEY = 'pico_cat_bg_v1';
+
+export const CAT_BACKGROUNDS: { id: CatBackground; label: string }[] = [
+  { id: 'cream', label: 'Cream' },
+  { id: 'park', label: 'Park' },
+  { id: 'sunset', label: 'Sunset' },
+  { id: 'night', label: 'Night' },
+];
+
+export function getSavedCatBackground(): CatBackground {
+  const val = localStorage.getItem(CAT_BG_STORAGE_KEY);
+  if (val === 'cream' || val === 'park' || val === 'sunset' || val === 'night') {
+    return val;
+  }
+  return 'park';
+}
+
+/**
+ * 8-bit pixel scenery backdrop rendered behind the cat in the Wardrobe & Portrait box.
+ */
+export function CatSceneBackdrop({ bg }: { bg: CatBackground }) {
+  if (bg === 'cream') return null;
+
+  if (bg === 'park') {
+    return (
+      <svg
+        viewBox="0 0 64 48"
+        preserveAspectRatio="none"
+        shapeRendering="crispEdges"
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full pointer-events-none"
+      >
+        {/* Sky */}
+        <rect x="0" y="0" width="64" height="33" fill="#83E0FF" />
+        {/* Sun */}
+        <rect x="52" y="4" width="6" height="6" fill="#FFEC27" />
+        {/* Fluffy clouds */}
+        <rect x="7" y="6" width="10" height="3" fill="#FFF1E8" />
+        <rect x="9" y="4" width="6" height="2" fill="#FFF1E8" />
+        <rect x="34" y="9" width="8" height="2" fill="#FFF1E8" />
+        <rect x="36" y="7" width="4" height="2" fill="#FFF1E8" />
+        {/* Distant hills */}
+        <rect x="0" y="27" width="24" height="6" fill="#00A86B" />
+        <rect x="4" y="25" width="14" height="2" fill="#00A86B" />
+        <rect x="36" y="26" width="28" height="7" fill="#00A86B" />
+        <rect x="42" y="24" width="16" height="2" fill="#00A86B" />
+        {/* Park Tree on left */}
+        <rect x="6" y="22" width="3" height="12" fill="#AB5236" />
+        <rect x="2" y="14" width="11" height="9" fill="#008751" />
+        <rect x="4" y="11" width="7" height="3" fill="#00E436" />
+        {/* Park Bush on right */}
+        <rect x="50" y="28" width="11" height="5" fill="#008751" />
+        <rect x="52" y="26" width="7" height="2" fill="#00E436" />
+        {/* Grass ground */}
+        <rect x="0" y="33" width="64" height="15" fill="#008751" />
+        <rect x="0" y="33" width="64" height="2" fill="#00E436" />
+        {/* Tiny park flowers */}
+        <rect x="14" y="38" width="2" height="2" fill="#FFEC27" />
+        <rect x="48" y="40" width="2" height="2" fill="#FF77A8" />
+        <rect x="56" y="36" width="2" height="2" fill="#FFF1E8" />
+      </svg>
+    );
+  }
+
+  if (bg === 'sunset') {
+    return (
+      <svg
+        viewBox="0 0 64 48"
+        preserveAspectRatio="none"
+        shapeRendering="crispEdges"
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full pointer-events-none"
+      >
+        <rect x="0" y="0" width="64" height="14" fill="#FF77A8" />
+        <rect x="0" y="14" width="64" height="12" fill="#FFA300" />
+        <rect x="0" y="26" width="64" height="8" fill="#FFEC27" />
+        <rect x="44" y="18" width="8" height="8" fill="#FFF1E8" />
+        {/* Silhouette trees & grass */}
+        <rect x="5" y="21" width="9" height="13" fill="#7E2553" />
+        <rect x="0" y="34" width="64" height="14" fill="#1D2B53" />
+        <rect x="0" y="34" width="64" height="2" fill="#7E2553" />
+      </svg>
+    );
+  }
+
+  // night
+  return (
+    <svg
+      viewBox="0 0 64 48"
+      preserveAspectRatio="none"
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+      className="absolute inset-0 w-full h-full pointer-events-none"
+    >
+      <rect x="0" y="0" width="64" height="34" fill="#1D2B53" />
+      {/* Moon & stars */}
+      <rect x="49" y="5" width="6" height="6" fill="#FFEC27" />
+      <rect x="51" y="5" width="4" height="4" fill="#1D2B53" />
+      <rect x="10" y="7" width="2" height="2" fill="#FFF1E8" />
+      <rect x="24" y="5" width="1" height="1" fill="#FFEC27" />
+      <rect x="38" y="11" width="2" height="2" fill="#FFF1E8" />
+      <rect x="18" y="16" width="1" height="1" fill="#FFF1E8" />
+      {/* Night park tree & grass */}
+      <rect x="5" y="18" width="9" height="16" fill="#0E4B32" />
+      <rect x="0" y="34" width="64" height="14" fill="#0E4B32" />
+      <rect x="0" y="34" width="64" height="2" fill="#008751" />
+    </svg>
+  );
+}
 
 export const CAT_VARIANTS: { id: CatVariant; label: string }[] = [
   { id: 'gray', label: 'Gray' },
@@ -49,6 +171,19 @@ export const CAT_ACCESSORIES: CatAccessoryInfo[] = [
   { id: 'santa', label: 'Santa', unlockDays: 0 },
   { id: 'antlers', label: 'Antler', unlockDays: 0 },
   { id: 'wreath', label: 'Wreath', unlockDays: 0 },
+  // Hats, Hoods & Vests
+  { id: 'fedora', label: 'Fedora', unlockDays: 0 },
+  { id: 'hood', label: 'Hood', unlockDays: 0 },
+  { id: 'head_ribbon', label: 'Ribbon', unlockDays: 0 },
+  { id: 'safety_hat', label: 'HardHat', unlockDays: 0 },
+  { id: 'safety_vest', label: 'Hi-Vis', unlockDays: 0 },
+  { id: 'party_hat', label: 'Party', unlockDays: 0 },
+  { id: 'chef_hat', label: 'Chef', unlockDays: 0 },
+  { id: 'police_hat', label: 'Cop Hat', unlockDays: 0 },
+  { id: 'police_vest', label: 'CopVest', unlockDays: 0 },
+  { id: 'glasses', label: 'Glasses', unlockDays: 0 },
+  { id: 'white_dress', label: 'Dress', unlockDays: 0 },
+  { id: 'bee_suit', label: 'Bee', unlockDays: 0 },
   // 5 weekly streak level-up cosmetics (7D, 14D, 21D, 28D, 35D)
   { id: 'halo', label: 'Halo', unlockDays: 7 },
   { id: 'wizard', label: 'Wizard', unlockDays: 14 },
@@ -673,6 +808,139 @@ export default function PixelCat({
               <rect x="15" y="12" width="4" height="2" fill="#FFF1E8" />
               <rect x="15" y="14" width="3" height="2" fill="#29ADFF" />
               <rect x="16" y="11" width="3" height="1" fill="#1D2B53" />
+            </g>
+          )}
+
+          {has('fedora') && (
+            <g>
+              {/* Black Fedora */}
+              <rect x="3" y="4" width="14" height="1" fill="#111827" />
+              <rect x="5" y="1" width="10" height="3" fill="#111827" />
+              <rect x="5" y="3" width="10" height="1" fill="#5F574F" />
+              <rect x="7" y="1" width="6" height="1" fill="#374151" />
+            </g>
+          )}
+
+          {has('hood') && (
+            <g>
+              {/* Red Hood */}
+              <rect x="3" y="3" width="14" height="2" fill="#FF004D" />
+              <rect x="3" y="5" width="2" height="7" fill="#FF004D" />
+              <rect x="15" y="5" width="2" height="7" fill="#FF004D" />
+              <rect x="4" y="11" width="12" height="2" fill="#B51748" />
+            </g>
+          )}
+
+          {has('head_ribbon') && (
+            <g>
+              {/* Head Ribbon with dark outline so it pops cleanly */}
+              <rect x="5" y="1" width="10" height="4" fill="#1D2B53" />
+              <rect x="6" y="2" width="3" height="2" fill="#FF77A8" />
+              <rect x="11" y="2" width="3" height="2" fill="#FF77A8" />
+              <rect x="9" y="2" width="2" height="2" fill="#FF004D" />
+              <rect x="7" y="4" width="2" height="2" fill="#FF004D" />
+              <rect x="11" y="4" width="2" height="2" fill="#FF004D" />
+            </g>
+          )}
+
+          {has('safety_hat') && (
+            <g>
+              {/* Safety Hard Hat */}
+              <rect x="3" y="4" width="14" height="1" fill="#FFA300" />
+              <rect x="5" y="1" width="10" height="3" fill="#FFEC27" />
+              <rect x="9" y="1" width="2" height="3" fill="#FFA300" />
+              <rect x="6" y="0" width="8" height="1" fill="#FFEC27" />
+            </g>
+          )}
+
+          {has('safety_vest') && (
+            <g>
+              {/* Hi-Vis Safety Vest */}
+              <rect x="6" y="12" width="3" height="5" fill="#FFA300" />
+              <rect x="11" y="12" width="3" height="5" fill="#FFA300" />
+              <rect x="6" y="14" width="3" height="1" fill="#FFEC27" />
+              <rect x="11" y="14" width="3" height="1" fill="#FFEC27" />
+            </g>
+          )}
+
+          {has('party_hat') && (
+            <g>
+              {/* Party Hat */}
+              <rect x="6" y="4" width="8" height="1" fill="#FFEC27" />
+              <rect x="7" y="2" width="6" height="2" fill="#29ADFF" />
+              <rect x="8" y="1" width="4" height="1" fill="#FF77A8" />
+              <rect x="9" y="0" width="2" height="1" fill="#FF004D" />
+            </g>
+          )}
+
+          {has('chef_hat') && (
+            <g>
+              {/* Chef Hat with dark navy outline so it stays visible on white/cream */}
+              <rect x="5" y="0" width="10" height="1" fill="#1D2B53" />
+              <rect x="3" y="1" width="14" height="3" fill="#1D2B53" />
+              <rect x="4" y="4" width="12" height="2" fill="#1D2B53" />
+              <rect x="6" y="0" width="8" height="1" fill="#FFFFFF" />
+              <rect x="4" y="1" width="12" height="2" fill="#FFFFFF" />
+              <rect x="5" y="3" width="10" height="1" fill="#FFF1E8" />
+              <rect x="5" y="4" width="10" height="1" fill="#C2C3C7" />
+              <rect x="7" y="1" width="1" height="2" fill="#C2C3C7" />
+              <rect x="12" y="1" width="1" height="2" fill="#C2C3C7" />
+            </g>
+          )}
+
+          {has('police_hat') && (
+            <g>
+              {/* Police Hat */}
+              <rect x="4" y="4" width="12" height="1" fill="#1D2B53" />
+              <rect x="5" y="2" width="10" height="2" fill="#29366F" />
+              <rect x="6" y="1" width="8" height="1" fill="#29366F" />
+              <rect x="9" y="2" width="2" height="2" fill="#FFEC27" />
+            </g>
+          )}
+
+          {has('police_vest') && (
+            <g>
+              {/* Police Vest */}
+              <rect x="6" y="12" width="8" height="5" fill="#1D2B53" />
+              <rect x="9" y="12" width="2" height="5" fill="#29366F" />
+              <rect x="11" y="13" width="2" height="2" fill="#FFEC27" />
+            </g>
+          )}
+
+          {has('glasses') && (
+            <g>
+              {/* Pixel Reading Glasses */}
+              <rect x="4" y="6" width="4" height="3" fill="#1D2B53" />
+              <rect x="12" y="6" width="4" height="3" fill="#1D2B53" />
+              <rect x="8" y="7" width="4" height="1" fill="#1D2B53" />
+              <rect x="5" y="7" width="2" height="1" fill="#83E0FF" />
+              <rect x="13" y="7" width="2" height="1" fill="#83E0FF" />
+            </g>
+          )}
+
+          {has('white_dress') && (
+            <g>
+              {/* White Dress with dark outline & pink waist ribbon */}
+              <rect x="6" y="12" width="8" height="2" fill="#FFFFFF" />
+              <rect x="5" y="14" width="10" height="4" fill="#1D2B53" />
+              <rect x="6" y="14" width="8" height="3" fill="#FFFFFF" />
+              <rect x="6" y="13" width="8" height="1" fill="#FF77A8" />
+              <rect x="9" y="13" width="2" height="1" fill="#FF004D" />
+            </g>
+          )}
+
+          {has('bee_suit') && (
+            <g>
+              {/* Bee Suit: striped body + tiny wings + antennae */}
+              <rect x="7" y="1" width="1" height="3" fill="#1D2B53" />
+              <rect x="12" y="1" width="1" height="3" fill="#1D2B53" />
+              <rect x="6" y="0" width="2" height="1" fill="#FFEC27" />
+              <rect x="12" y="0" width="2" height="1" fill="#FFEC27" />
+              <rect x="6" y="12" width="8" height="5" fill="#FFEC27" />
+              <rect x="6" y="13" width="8" height="1" fill="#1D2B53" />
+              <rect x="6" y="15" width="8" height="1" fill="#1D2B53" />
+              <rect x="3" y="12" width="2" height="2" fill="#83E0FF" />
+              <rect x="15" y="12" width="2" height="2" fill="#83E0FF" />
             </g>
           )}
 

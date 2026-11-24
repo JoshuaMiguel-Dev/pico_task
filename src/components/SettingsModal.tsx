@@ -7,6 +7,11 @@ import {
   sendOsNotification,
   type NotificationStatus,
 } from '../utils/notificationUtils';
+import {
+  getWebPushState,
+  subscribeToWebPush,
+  type WebPushState,
+} from '../utils/pushUtils';
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -56,11 +61,14 @@ export default function SettingsModal({
     getNotificationStatus(),
   );
   const [notifFeedback, setNotifFeedback] = useState<string | null>(null);
+  const [pushState, setPushState] = useState<WebPushState>('ready');
+  const [pushBusy, setPushBusy] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
     setNotifStatus(getNotificationStatus());
     setNotifFeedback(null);
+    void getWebPushState().then(setPushState);
   }, [isOpen]);
 
   if (!isOpen) return null;
@@ -91,6 +99,28 @@ export default function SettingsModal({
           ? 'Test alert sent! Check your system banner.'
           : 'Could not send alert. Check OS notification settings.',
       );
+    }
+  }
+
+  async function handleEnableBackgroundPush() {
+    setPushBusy(true);
+    setNotifFeedback(null);
+    try {
+      let permission = notifStatus;
+      if (permission === 'default') {
+        permission = await requestOsNotificationPermission();
+        setNotifStatus(permission);
+      }
+      if (permission !== 'granted') {
+        setNotifFeedback('Allow OS notifications first to enable background push.');
+        return;
+      }
+      const res = await subscribeToWebPush();
+      setNotifFeedback(res.message);
+      const nextState = await getWebPushState();
+      setPushState(nextState);
+    } finally {
+      setPushBusy(false);
     }
   }
 
@@ -194,6 +224,39 @@ export default function SettingsModal({
                 {notifStatus === 'granted' ? 'Test Alert' : 'Enable'}
               </button>
             )}
+          </div>
+
+          {/* Background Push (Closed-App Alerts) */}
+          <div className="flex items-center justify-between gap-2 border-t border-pico-navy/20 pt-2">
+            <div>
+              <span className="font-heading text-[8px] uppercase text-pico-navy block">
+                Background Push
+              </span>
+              <span className="text-xs text-pico-gray">
+                {pushState === 'subscribed'
+                  ? 'Active — alerts fire when closed'
+                  : pushState === 'ready'
+                    ? 'Fires 5 PM alerts even when closed'
+                    : pushState === 'unconfigured'
+                      ? 'Needs VAPID keys on deploy'
+                      : 'Not supported in this browser'}
+              </span>
+            </div>
+
+            {pushState === 'subscribed' ? (
+              <span className="bg-pico-green text-pico-cream border-2 border-pico-navy px-2 py-1 font-heading text-[8px] uppercase shrink-0">
+                Active
+              </span>
+            ) : pushState !== 'unsupported' ? (
+              <button
+                type="button"
+                disabled={pushBusy}
+                onClick={() => void handleEnableBackgroundPush()}
+                className="pixel-btn min-h-9 px-2.5 py-1 bg-pico-peach text-pico-navy font-heading text-[8px] uppercase shrink-0 disabled:opacity-60"
+              >
+                {pushBusy ? 'Wait...' : 'Enable Push'}
+              </button>
+            ) : null}
           </div>
 
           {notifFeedback && (

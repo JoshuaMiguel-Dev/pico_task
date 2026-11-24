@@ -4,15 +4,20 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
 import { calculateStreakSummary, type CatMood } from '../utils/streakUtils';
 import PixelCat, {
+  CAT_BACKGROUNDS,
+  CAT_BG_STORAGE_KEY,
   CAT_VARIANTS,
   CAT_VARIANT_STORAGE_KEY,
+  CatSceneBackdrop,
   getSavedCatAccessories,
+  getSavedCatBackground,
   getSavedCatVariant,
   saveCatAccessories,
   STARTER_ACCESSORIES,
   toggleAccessorySelection,
   WEEKLY_ACCESSORIES,
   type CatAccessory,
+  type CatBackground,
   type CatVariant,
 } from './PixelCat';
 
@@ -51,6 +56,9 @@ export default function StreakPetCard() {
   const [catAccessories, setCatAccessories] = useState<CatAccessory[]>(() =>
     getSavedCatAccessories(),
   );
+  const [catBg, setCatBg] = useState<CatBackground>(() =>
+    getSavedCatBackground(),
+  );
 
   // Wardrobe & Rename Modal State for Existing Users
   const [isCustomizing, setIsCustomizing] = useState(false);
@@ -58,6 +66,7 @@ export default function StreakPetCard() {
   const [draftVariant, setDraftVariant] = useState<CatVariant>(catVariant);
   const [draftAccessories, setDraftAccessories] =
     useState<CatAccessory[]>(catAccessories);
+  const [draftBg, setDraftBg] = useState<CatBackground>(catBg);
 
   const allTasks = useLiveQuery(() => db.tasks.toArray(), []);
   const summary = calculateStreakSummary(allTasks ?? []);
@@ -128,6 +137,7 @@ export default function StreakPetCard() {
     setNameInput(catName);
     setDraftVariant(catVariant);
     setDraftAccessories(catAccessories);
+    setDraftBg(catBg);
     setIsCustomizing(true);
   }
 
@@ -136,11 +146,13 @@ export default function StreakPetCard() {
     const cleaned = (nameInput.trim() || 'MINGMING').toUpperCase();
     localStorage.setItem(CAT_NAME_STORAGE_KEY, cleaned);
     localStorage.setItem(CAT_VARIANT_STORAGE_KEY, draftVariant);
+    localStorage.setItem(CAT_BG_STORAGE_KEY, draftBg);
     saveCatAccessories(draftAccessories);
 
     setCatName(cleaned);
     setCatVariant(draftVariant);
     setCatAccessories(draftAccessories);
+    setCatBg(draftBg);
     setIsCustomizing(false);
   }
 
@@ -160,7 +172,7 @@ export default function StreakPetCard() {
           >
             <form
               onSubmit={handleSaveCustomization}
-              className="w-full max-w-sm pixel-card-peach p-4 space-y-3.5 border-4 border-pico-navy"
+              className="w-full max-w-sm max-h-[90dvh] overflow-y-auto pixel-card-peach p-4 space-y-3 border-4 border-pico-navy"
             >
               <div className="flex items-center justify-between border-b-2 border-pico-navy pb-2">
                 <span className="font-heading text-[10px] uppercase text-pico-navy">
@@ -175,28 +187,54 @@ export default function StreakPetCard() {
                 </button>
               </div>
 
-              {/* Live Preview Box */}
-              <div className="bg-pico-cream border-2 border-pico-navy p-3 flex flex-col items-center justify-center">
-                <PixelCat
-                  mood="happy"
-                  size="lg"
-                  isPetted
-                  variant={draftVariant}
-                  accessories={draftAccessories}
-                />
-                <div className="mt-1 flex items-center gap-1.5">
-                  <span className="font-heading text-[9px] uppercase text-pico-navy">
-                    {(nameInput.trim() || 'MINGMING').toUpperCase()}
-                  </span>
-                  <span className="bg-pico-orange border border-pico-navy px-1 py-0.5 font-heading text-[7px] uppercase text-pico-navy">
-                    LV.{summary.level}
+              {/* Live Preview Box with Selectable Scene Background */}
+              <div className="relative overflow-hidden bg-pico-cream border-2 border-pico-navy p-3 flex flex-col items-center justify-center">
+                <CatSceneBackdrop bg={draftBg} />
+                <div className="relative z-10 flex flex-col items-center">
+                  <PixelCat
+                    mood="happy"
+                    size="lg"
+                    isPetted
+                    variant={draftVariant}
+                    accessories={draftAccessories}
+                  />
+                  <div className="mt-1 flex items-center gap-1.5 bg-pico-cream/90 border border-pico-navy px-1.5 py-0.5">
+                    <span className="font-heading text-[9px] uppercase text-pico-navy">
+                      {(nameInput.trim() || 'MINGMING').toUpperCase()}
+                    </span>
+                    <span className="bg-pico-orange border border-pico-navy px-1 py-0.5 font-heading text-[7px] uppercase text-pico-navy">
+                      LV.{summary.level}
+                    </span>
+                  </div>
+                  <span className="mt-1 bg-pico-cream/90 px-1.5 py-0.5 font-heading text-[7px] uppercase text-pico-navy">
+                    {summary.level >= 6
+                      ? 'MAX LEVEL // ALL WEEKLY COSMETICS UNLOCKED!'
+                      : `BEST STREAK: ${summary.bestStreakCount}D // ${summary.daysToNextLevel}D TO LV.${summary.level + 1}`}
                   </span>
                 </div>
-                <span className="mt-1 font-heading text-[7px] uppercase text-pico-gray">
-                  {summary.level >= 6
-                    ? 'MAX LEVEL // ALL WEEKLY COSMETICS UNLOCKED!'
-                    : `BEST STREAK: ${summary.bestStreakCount}D // ${summary.daysToNextLevel}D TO LV.${summary.level + 1}`}
+              </div>
+
+              {/* 0. Scene Background Selector */}
+              <div>
+                <span className="block font-heading text-[8px] uppercase text-pico-navy mb-1">
+                  Background:
                 </span>
+                <div className="grid grid-cols-4 gap-1.5">
+                  {CAT_BACKGROUNDS.map((b) => (
+                    <button
+                      key={b.id}
+                      type="button"
+                      onClick={() => setDraftBg(b.id)}
+                      className={`pixel-btn py-1.5 font-heading text-[8px] uppercase ${
+                        draftBg === b.id
+                          ? 'bg-pico-green text-pico-cream'
+                          : 'bg-pico-cream text-pico-navy'
+                      }`}
+                    >
+                      {b.label}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               {/* 1. Cat Style / Fur Variant */}
@@ -384,20 +422,23 @@ export default function StreakPetCard() {
             type="button"
             onClick={handlePetCat}
             aria-label={`Pet ${catName}`}
-            className="pixel-btn bg-pico-cream px-2.5 py-2 shrink-0 flex flex-col items-center justify-center group overflow-hidden"
+            className="relative pixel-btn bg-pico-cream px-2.5 py-2 shrink-0 flex flex-col items-center justify-center group overflow-hidden"
           >
-            <PixelCat
-              mood={summary.mood}
-              size="md"
-              isPetted={isPetted}
-              isSuperCombo={isSuperCombo}
-              secretPhase={secretPhase}
-              variant={catVariant}
-              accessories={catAccessories}
-            />
-            <span className="mt-1 font-heading text-[7px] uppercase text-pico-gray group-hover:text-pico-navy">
-              [Pet]
-            </span>
+            <CatSceneBackdrop bg={catBg} />
+            <div className="relative z-10 flex flex-col items-center">
+              <PixelCat
+                mood={summary.mood}
+                size="md"
+                isPetted={isPetted}
+                isSuperCombo={isSuperCombo}
+                secretPhase={secretPhase}
+                variant={catVariant}
+                accessories={catAccessories}
+              />
+              <span className="mt-1 px-1 bg-pico-cream/85 font-heading text-[7px] uppercase text-pico-navy">
+                [Pet]
+              </span>
+            </div>
           </button>
 
           {/* Right: Speech Bubble & Daily Quest Progress Bar */}

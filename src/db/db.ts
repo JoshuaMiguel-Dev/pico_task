@@ -8,6 +8,18 @@ import type {
 import type { FocusSession } from '../types/session';
 import type { FinanceEntry, NewFinanceEntryInput } from '../types/finance';
 import { recordActiveStreakDate } from '../utils/streakUtils';
+import {
+  cancelScheduledReminderPush,
+  syncScheduledReminderToPush,
+} from '../utils/pushUtils';
+
+function toIsoIfFuture(localDateTime: string): string | null {
+  const parsed = new Date(localDateTime);
+  if (Number.isNaN(parsed.getTime()) || parsed.getTime() <= Date.now()) {
+    return null;
+  }
+  return parsed.toISOString();
+}
 
 /**
  * Local-first IndexedDB database powered by Dexie.
@@ -62,9 +74,11 @@ export const db = new PicoTaskDB();
  */
 export async function addTask(input: NewTaskInput): Promise<number | undefined> {
   const nowIso = new Date().toISOString();
-  return db.tasks.add({
-    title: input.title.trim(),
-    notes: input.notes.trim(),
+  const title = input.title.trim();
+  const notes = input.notes.trim();
+  const id = await db.tasks.add({
+    title,
+    notes,
     deadline: input.deadline,
     completed: false,
     createdAt: nowIso,
@@ -72,6 +86,20 @@ export async function addTask(input: NewTaskInput): Promise<number | undefined> 
     repeatGroupId: input.repeatGroupId,
     repeatLabel: input.repeatLabel,
   });
+
+  if (id !== undefined) {
+    const triggerAtIso = toIsoIfFuture(input.deadline);
+    if (triggerAtIso) {
+      void syncScheduledReminderToPush({
+        id: `task-${id}`,
+        title: `PicoTask // ${title}`,
+        body: notes || 'Task deadline reached!',
+        triggerAtIso,
+      });
+    }
+  }
+
+  return id;
 }
 
 /**
@@ -105,7 +133,22 @@ export async function updateTask(id: number, changes: UpdateTaskInput): Promise<
   if (typeof payload.notes === 'string') {
     payload.notes = payload.notes.trim();
   }
-  return db.tasks.update(id, payload);
+  const updated = await db.tasks.update(id, payload);
+  const task = await db.tasks.get(id);
+  if (task) {
+    const triggerAtIso = !task.completed ? toIsoIfFuture(task.deadline) : null;
+    if (triggerAtIso) {
+      void syncScheduledReminderToPush({
+        id: `task-${id}`,
+        title: `PicoTask // ${task.title}`,
+        body: task.notes || 'Task deadline reached!',
+        triggerAtIso,
+      });
+    } else {
+      void cancelScheduledReminderPush(`task-${id}`);
+    }
+  }
+  return updated;
 }
 
 /**
@@ -116,6 +159,20 @@ export async function toggleTaskCompletion(id: number, currentCompleted: boolean
   const now = new Date();
   if (nextCompleted) {
     recordActiveStreakDate(now);
+    void cancelScheduledReminderPush(`task-${id}`);
+  } else {
+    const task = await db.tasks.get(id);
+    if (task) {
+      const triggerAtIso = toIsoIfFuture(task.deadline);
+      if (triggerAtIso) {
+        void syncScheduledReminderToPush({
+          id: `task-${id}`,
+          title: `PicoTask // ${task.title}`,
+          body: task.notes || 'Task deadline reached!',
+          triggerAtIso,
+        });
+      }
+    }
   }
   return db.tasks.update(id, {
     completed: nextCompleted,
@@ -128,6 +185,7 @@ export async function toggleTaskCompletion(id: number, currentCompleted: boolean
  */
 export async function deleteTask(id: number): Promise<void> {
   await db.tasks.delete(id);
+  void cancelScheduledReminderPush(`task-${id}`);
 }
 
 /**
@@ -143,15 +201,31 @@ export async function deleteTaskSeries(repeatGroupId: string): Promise<number> {
 export async function addSchedule(
   input: NewScheduleInput,
 ): Promise<number | undefined> {
-  return db.schedules.add({
-    title: input.title.trim(),
-    notes: input.notes.trim(),
+  const title = input.title.trim();
+  const notes = input.notes.trim();
+  const id = await db.schedules.add({
+    title,
+    notes,
     dateTime: input.dateTime,
     createdAt: new Date().toISOString(),
     repeatRule: input.repeatRule,
     repeatGroupId: input.repeatGroupId,
     repeatLabel: input.repeatLabel,
   });
+
+  if (id !== undefined) {
+    const triggerAtIso = toIsoIfFuture(input.dateTime);
+    if (triggerAtIso) {
+      void syncScheduledReminderToPush({
+        id: `sched-${id}`,
+        title: `PicoTask // ${title}`,
+        body: notes || 'Scheduled reminder!',
+        triggerAtIso,
+      });
+    }
+  }
+
+  return id;
 }
 
 /**
@@ -162,17 +236,34 @@ export async function addRepeatedSchedules(
 ): Promise<void> {
   if (inputs.length === 0) return;
   const nowIso = new Date().toISOString();
-  await db.schedules.bulkAdd(
-    inputs.map((input) => ({
-      title: input.title.trim(),
-      notes: input.notes.trim(),
-      dateTime: input.dateTime,
-      createdAt: nowIso,
-      repeatRule: input.repeatRule,
-      repeatGroupId: input.repeatGroupId,
-      repeatLabel: input.repeatLabel,
-    })),
-  );
+  const records = inputs.map((input) => ({
+    title: input.title.trim(),
+    notes: input.notes.trim(),
+    dateTime: input.dateTime,
+    createdAt: nowIso,
+    repeatRule: input.repeatRule,
+    repeatGroupId: input.repeatGroupId,
+    repeatLabel: input.repeatLabel,
+  }));
+
+  const keys = await db.schedules.bulkAdd(records, { allKeys: true });
+
+  // Sync up to the first 12 future occurrences for background push delivery
+  let synced = 0;
+  for (let i = 0; i < records.length && synced < 12; i++) {
+    const key = keys[i];
+    const rec = records[i];
+    const triggerAtIso = toIsoIfFuture(rec.dateTime);
+    if (key !== undefined && triggerAtIso) {
+      synced++;
+      void syncScheduledReminderToPush({
+        id: `sched-${key}`,
+        title: `PicoTask // ${rec.title}`,
+        body: rec.notes || 'Scheduled reminder!',
+        triggerAtIso,
+      });
+    }
+  }
 }
 
 /**
@@ -189,7 +280,22 @@ export async function updateSchedule(
   if (typeof payload.notes === 'string') {
     payload.notes = payload.notes.trim();
   }
-  return db.schedules.update(id, payload);
+  const updated = await db.schedules.update(id, payload);
+  const sched = await db.schedules.get(id);
+  if (sched) {
+    const triggerAtIso = toIsoIfFuture(sched.dateTime);
+    if (triggerAtIso) {
+      void syncScheduledReminderToPush({
+        id: `sched-${id}`,
+        title: `PicoTask // ${sched.title}`,
+        body: sched.notes || 'Scheduled reminder!',
+        triggerAtIso,
+      });
+    } else {
+      void cancelScheduledReminderPush(`sched-${id}`);
+    }
+  }
+  return updated;
 }
 
 /**
@@ -197,6 +303,7 @@ export async function updateSchedule(
  */
 export async function deleteSchedule(id: number): Promise<void> {
   await db.schedules.delete(id);
+  void cancelScheduledReminderPush(`sched-${id}`);
 }
 
 /**
@@ -205,7 +312,20 @@ export async function deleteSchedule(id: number): Promise<void> {
 export async function deleteScheduleSeries(
   repeatGroupId: string,
 ): Promise<number> {
-  return db.schedules.where('repeatGroupId').equals(repeatGroupId).delete();
+  const matching = await db.schedules
+    .where('repeatGroupId')
+    .equals(repeatGroupId)
+    .toArray();
+  const count = await db.schedules
+    .where('repeatGroupId')
+    .equals(repeatGroupId)
+    .delete();
+  for (const item of matching) {
+    if (item.id !== undefined) {
+      void cancelScheduledReminderPush(`sched-${item.id}`);
+    }
+  }
+  return count;
 }
 
 /**
